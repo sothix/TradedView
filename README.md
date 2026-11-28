@@ -137,9 +137,8 @@ TradedView only ever reads from IBKR: the code has no way to place an order. It 
 (Yahoo has none), for your positions (a Holdings list with a line at each average cost) and for the IBKR-only
 symbols.
 
-1. Run IB Gateway (or TWS) with its API turned on. The
-   [heshiming/ibga](https://github.com/heshiming/ibga) Docker image can sign in by itself. If you publish
-   its ports, publish them on `127.0.0.1` only: Docker's published ports get around most firewalls.
+1. Run IB Gateway (or TWS) with its API turned on. To have it sign in by itself, two-factor included, see
+   [IB Gateway signing in by itself](#ib-gateway-signing-in-by-itself-two-factor-included) below.
 2. In `.env`, set `IBKR_ENABLED=1`, `IBKR_HOST`, and `IBKR_PORT` (IB Gateway's own defaults are 4001 live and
    4002 paper; TWS uses 7496 and 7497). Set `IBKR_CLIENT_ID` to a number no other program on the same gateway
    uses. Restart the app.
@@ -161,6 +160,104 @@ symbols.
 ```
 
 `node scripts/ibkr_probe.js` shows what IBKR sends (read-only, its own client id).
+
+#### IB Gateway signing in by itself, two-factor included
+
+The [heshiming/ibga](https://github.com/heshiming/ibga) Docker image runs IB Gateway with no screen. It types
+your username and password, and starts the gateway again after its daily log-off or a crash. IBKR asks for a
+second factor when it signs in, which ibga handles one of two ways:
+
+|                                         | At each sign-in                                   | You                              |
+| --------------------------------------- | ------------------------------------------------- | -------------------------------- |
+| **A. IBKR Mobile (IB Key)**             | your phone gets a notification                    | tap to allow it within 2 minutes |
+| **B. An authenticator app code (TOTP)** | ibga makes the 6-digit code itself, from your key | nothing, once it is set up       |
+
+You need Docker: Docker Desktop on Windows and Mac, or Docker Engine with its compose plugin on Linux.
+
+1. Make a folder for the gateway **outside the TradedView folder**, so its secrets can never be committed, for
+   example `~/ib-gateway`.
+2. In it, make a `.env` with your IBKR login. This file is the only place it goes. On Linux, `chmod 600 .env`.
+
+   ```ini
+   IB_USERNAME=your_ibkr_username
+   IB_PASSWORD=your_ibkr_password
+   # B only: the authenticator key (see B below)
+   # TOTP_KEY=
+   ```
+
+3. Next to it, make `docker-compose.yml`:
+
+   ```yaml
+   services:
+     ib-gateway:
+       image: heshiming/ibga
+       restart: unless-stopped
+       env_file: .env
+       environment:
+         - TERM=xterm
+         - IB_REGION=America
+         - IB_TIMEZONE=America/New York
+         - IB_LOGINTAB=IB API
+         - IB_LOGINTYPE=Live Trading
+         - IB_LOGOFF=11:55 PM
+         - IB_READONLY=true
+         - IB_PREFER_IBKEY=true
+       volumes:
+         - ./run/program:/home/ibg
+         - ./run/settings:/home/ibg_settings
+       ports:
+         - '127.0.0.1:4003:4000' # the API: TradedView's IBKR_PORT=4003
+         - '127.0.0.1:15800:5800' # the gateway's screen, in a browser
+   ```
+
+   - The ports are on `127.0.0.1` only. Docker's published ports get around most firewalls, and the gateway's
+     screen has no password by default.
+   - `IB_READONLY=true` ticks IB Gateway's Read-Only API, so nothing connected to it can place an order.
+   - `IB_LOGOFF` is the daily log-off, in the `IB_TIMEZONE` time zone. Write these values exactly as in
+     [ibga's settings list](https://heshiming.github.io/ibga/reference/). For a paper account, use
+     `IB_LOGINTYPE=Paper Trading`.
+
+4. Run `docker compose up -d` in that folder. The first start downloads IB Gateway into `run/`. Open
+   http://127.0.0.1:15800 to watch it sign in.
+5. In TradedView's `.env`, set `IBKR_ENABLED=1`, `IBKR_HOST=127.0.0.1` and `IBKR_PORT=4003`, then restart
+   TradedView. Settings shows whether the gateway is connected.
+
+**A. IBKR Mobile (IB Key).** Set up IB Key in the IBKR Mobile app. When ibga signs in, your phone gets a
+notification. Tap to allow it within 2 minutes, or the gateway goes back to its login screen. If your account has
+more than one second-factor device, `IB_PREFER_IBKEY=true` makes ibga pick IB Key. You do this each time the
+gateway signs in again.
+
+**B. An authenticator app (TOTP): no phone needed.**
+
+1. This works only if IBKR lets your account use a "Mobile Authenticator App". New accounts are offered it first.
+   ibga's guide says (as of November 2024) that an account already on IB Key or a code card can't switch to it.
+2. When IBKR's portal shows the QR code for the authenticator app, scan it with an app that lets you export its
+   keys. ibga's guide uses [2FAS](https://2fas.com), which is open source; Google Authenticator makes exporting
+   hard. Enter the 6-digit code it shows to confirm.
+3. In 2FAS, export a local backup file (`.2fas`) and copy it to your computer. It is plain text: the
+   `"secret"` of the Interactive Brokers entry is your 32-character key.
+4. Put the key in the gateway's `.env` as `TOTP_KEY=...` (remove the `#`), delete the backup file, and run
+   `docker compose up -d` again. Keep 2FAS on your phone, so you can still sign in yourself.
+
+ibga's guide has more on [two-factor](https://heshiming.github.io/ibga/guide/#how-is-two-factor-authentication-interactive-brokers-secure-login-system-sls-handled-in-ibga)
+and on [the authenticator app](https://heshiming.github.io/ibga/guide/#how-to-setup-totp-mobile-authenticator-app-automated-login).
+
+**Keep the key safe.** Your password and the TOTP key together sign in to your account from anywhere, so on
+that computer your second factor is only as safe as the gateway's `.env`. Keep them there and nowhere else:
+never in git, TradedView's `.env` or database, a screenshot or a chat. ibga advises against running it on an
+internet-facing server. If the gateway runs on another computer, reach it through an ssh tunnel instead of
+opening its ports:
+
+```sh
+ssh -L 4003:127.0.0.1:4003 -L 15800:127.0.0.1:15800 you@that-computer
+```
+
+If something goes wrong:
+
+- IBKR allows one signed-in session per username. Signing in to TWS or another gateway with the same username
+  can sign this one out.
+- An old ibga image can restart in a loop after signing in. Run `docker compose pull`, then
+  `docker compose up -d`.
 
 ## Running it on a server
 
