@@ -1,0 +1,90 @@
+{
+	"note": "Sample drawings in TradingView's format. 'shown' = the symbol TradingView actually opened. Times are unix seconds; London prices are in pence, as TradingView shows them (the import turns them into pounds). An 'emoji' (a hand) marks a day you bought.",
+	"out": {
+		"NASDAQ:AAPL": {
+			"shown": "NASDAQ:AAPL",
+			"shapes": [
+				{
+					"id": "aapl01",
+					"name": "trend_line",
+					"points": [
+						{ "time": 1672704000, "price": 125.07 },
+						{ "time": 1744070400, "price": 172.42 }
+					],
+					"color": "rgba(255, 235, 59, 1)",
+					"width": 2,
+					"style": 0,
+					"extendLeft": false,
+					"extendRight": true
+				},
+				{ "id": "aapl02", "name": "emoji", "points": [{ "time": 1744070400, "price": 172.42 }] }
+			]
+		},
+		"NASDAQ:NVDA": {
+			"shown": "NASDAQ:NVDA",
+			"shapes": [
+				{
+					"id": "nvda01",
+					"name": "vertical_line",
+					"points": [{ "time": 1717977600, "price": 120 }],
+					"text": "10-for-1 split",
+					"color": "rgba(41, 98, 255, 1)",
+					"width": 1,
+					"style": 2
+				}
+			]
+		},
+		"NYSE:KO": {
+			"shown": "NYSE:KO",
+			"shapes": [
+				{
+					"id": "ko01",
+					"name": "horizontal_line",
+					"points": [{ "time": 1730419200, "price": 60 }],
+					"text": "Support",
+					"color": "rgba(8, 153, 129, 1)",
+					"width": 2,
+					"style": 0
+				},
+				{
+					"id": "ko02",
+					"name": "horizontal_line",
+					"points": [{ "time": 1730419200, "price": 64.5 }],
+					"text": "Bought",
+					"color": "rgba(255, 183, 77, 1)",
+					"width": 2,
+					"style": 0
+				},
+				{ "id": "ko03", "name": "emoji", "points": [{ "time": 1730419200, "price": 64.5 }] }
+			]
+		},
+		"LSE:SHEL": {
+			"shown": "LSE_DLY:SHEL",
+			"shapes": [
+				{
+					"id": "shel01",
+					"name": "trend_line",
+					"points": [
+						{ "time": 1641254400, "price": 1650 },
+						{ "time": 1712880000, "price": 2890 }
+					],
+					"color": "rgba(255, 235, 59, 1)",
+					"width": 2,
+					"style": 0,
+					"extendLeft": false,
+					"extendRight": false
+				},
+				{
+					"id": "shel02",
+					"name": "date_and_price_range",
+					"points": [
+						{ "time": 1704153600, "price": 2550 },
+						{ "time": 1712880000, "price": 2890 }
+					],
+					"color": "#2962FF",
+					"width": 2
+				}
+			]
+		}
+	}
+}

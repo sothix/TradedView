@@ -1,0 +1,4 @@
+{
+	"note": "Corporate bonds (TradingView FINRA symbols), priced through IBKR: TradingView symbol -> ISIN, CUSIP, name and IBKR contract id (null: looked up by ISIN when IB Gateway is connected). Empty in the sample - see README.md to add your own.",
+	"bonds": {}
+}

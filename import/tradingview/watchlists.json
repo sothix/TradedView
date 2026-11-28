@@ -1,0 +1,68 @@
+[
+	{
+		"id": 100000001,
+		"type": "custom",
+		"name": "Big Tech",
+		"symbols": [
+			"###Hardware",
+			"NASDAQ:AAPL",
+			"NASDAQ:NVDA",
+			"NASDAQ:TSLA",
+			"###Software and internet",
+			"NASDAQ:MSFT",
+			"NASDAQ:GOOGL",
+			"NASDAQ:AMZN",
+			"NASDAQ:FB"
+		],
+		"active": true,
+		"shared": false,
+		"color": null,
+		"description": null,
+		"created": "2025-01-02T10:00:00Z",
+		"modified": "2026-11-01T10:00:00Z"
+	},
+	{
+		"id": 100000002,
+		"type": "custom",
+		"name": "Dividends",
+		"symbols": [
+			"###United States",
+			"NYSE:KO",
+			"NASDAQ:MSFT",
+			"NASDAQ:AAPL",
+			"###London",
+			"LSE:SHEL",
+			"LSE:ULVR"
+		],
+		"active": false,
+		"shared": false,
+		"color": null,
+		"description": null,
+		"created": "2025-01-02T10:05:00Z",
+		"modified": "2026-11-01T10:05:00Z"
+	},
+	{
+		"id": 100000003,
+		"type": "colored",
+		"name": "",
+		"symbols": ["NASDAQ:NVDA"],
+		"active": false,
+		"shared": false,
+		"color": "red",
+		"description": null,
+		"created": "2025-01-02T10:10:00Z",
+		"modified": "2026-11-01T10:10:00Z"
+	},
+	{
+		"id": 100000004,
+		"type": "colored",
+		"name": "",
+		"symbols": ["NYSE:KO", "LSE:ULVR"],
+		"active": false,
+		"shared": false,
+		"color": "green",
+		"description": null,
+		"created": "2025-01-02T10:15:00Z",
+		"modified": "2026-11-01T10:15:00Z"
+	}
+]

@@ -1,0 +1,152 @@
+//@version=6
+
+indicator('Soths Dividend Yield')
+
+//----- Inputs {
+
+// desiredYieldPercent = input.float(7.5, title="Desired Yield %", step=0.1)
+c_switch = input.bool(true, 'Enable Current Dividend')
+current_div_amount = input.float(9, title = 'Current Dividend', step = 0.1)
+dividend_frequency_switch = input.bool(true, 'Enable Locked Period')
+dividend_frequency_lock = input.int(4, title = 'Current Period', step = 1)
+ttm_switch = input.bool(true, 'Show TTM')
+median_switch = input.bool(true, 'Use Median Last 60 days')
+
+//}
+
+//----- Variables {
+
+var dividendFrequency = 0
+
+//Get the Adjusted Multiplier
+t = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.none)
+close_unadjusted = request.security(t, '1D', close)
+adjusted_multiplier = close / close_unadjusted
+
+
+dividend = request.dividends(syminfo.tickerid)
+dividend2 = request.dividends(syminfo.tickerid, dividends.gross, gaps = barmerge.gaps_on) //gaps remove the dividend staying on - see data window
+split = request.splits(syminfo.tickerid, splits.denominator, gaps = barmerge.gaps_on) //gaps remove the split staying on
+
+var resultsTable = table.new(position = position.top_right, columns = 2, rows = 3)
+var divFreqNum = int(na)
+var annualIncome = float(na)
+var annualYield = float(na)
+var annualYield_ttm = float(na)
+var current_yield = float(na)
+var dividend_frequency_colour = color.green
+
+current_yield := current_div_amount / close * 100
+
+// desiredYield = desiredYieldPercent/100
+
+//calculate approx div period over 60 days
+var ary_div_periods = array.new<float>(0)
+var max_div_periods = 60
+var middle_index = 30
+var float median_div = 0.0
+
+var ary_ttm = array.new<float>(0)
+var ary_time = array.new<float>(0)
+
+ary_div_periods.unshift(ary_ttm.size())
+
+if ary_div_periods.size() > 0
+    if ary_div_periods.size() > max_div_periods
+        sorted = array.copy(ary_div_periods)
+        array.sort(sorted, order.ascending)
+        median_div := array.get(sorted, middle_index)
+        ary_div_periods.pop()
+
+
+
+
+
+//-----------------------------
+//12 Month Dividend Array
+//-----------------------------
+
+//if it is dividend day, add the dividend and current day to the array
+if not na(dividend2)
+    ary_ttm.unshift(dividend2 * adjusted_multiplier)
+    ary_time.unshift(time)
+
+
+if ary_ttm.size() > 0
+    if ary_time.last() < time - 31536000000
+        ary_ttm.pop()
+        ary_time.pop()
+
+dividendFrequency := ary_ttm.size()
+if ary_ttm.size() >= 10
+    dividendFrequency := 12
+
+if dividend_frequency_switch
+    dividendFrequency := dividend_frequency_lock
+    dividend_frequency_colour := color.purple
+
+
+annualIncome := dividend * adjusted_multiplier * dividendFrequency
+
+
+
+
+
+
+//there is a window between the split and the next dividend that needs adjusting
+var last_split = 0.0
+var split_trigger_on = false
+if split != 0
+    split_trigger_on := true
+    last_split := split
+if split_trigger_on and dividend2 != 0
+    split_trigger_on := false
+if split_trigger_on
+    annualIncome := dividend * adjusted_multiplier * dividendFrequency
+
+annualYield := math.round(annualIncome / close * 100, 2)
+annualYield_ttm := math.round(ary_ttm.sum() / close * 100, 2)
+annualYieldString = str.tostring(annualYield)
+
+
+
+//plot(split,color = color.orange,title="Splits") //visulise splits
+plot(annualYield, title = 'annualYield', color = color.blue)
+plot(not ttm_switch ? na : annualYield_ttm, color = color.red)
+
+// stockPrice = dividend * dividendFrequency / desiredYield
+// table.cell(resultsTable, column = 0, row = 0, bgcolor = color.white, text = "Desired Yield")
+// table.cell(resultsTable, column = 1, row = 0, bgcolor = color.white, text = str.tostring(desiredYield*100) + "%")
+// table.cell(resultsTable, column = 0, row = 1, bgcolor = color.white, text = "Stock Price Needed")
+// table.cell(resultsTable, column = 1, row = 1, bgcolor = color.white, text = str.tostring(math.round(stockPrice,2)))
+var float median_income = 0
+var float median_yield = 0
+median_income := dividend * adjusted_multiplier * median_div
+median_yield := math.round(median_income / close * 100, 2)
+plot(median_switch ? median_div : na, color = color.orange)
+plot(median_switch ? median_yield : na, color = color.orange)
+plot(c_switch ? current_yield : na, color = color.purple)
+plot(dividendFrequency, color = dividend_frequency_colour)
+if c_switch
+    table.cell(resultsTable, column = 0, row = 2, bgcolor = color.white, text = str.tostring(current_div_amount) + ' / ' + str.tostring(close) + ' = ')
+    table.cell(resultsTable, column = 1, row = 2, bgcolor = color.white, text = str.tostring(math.round(current_yield, 2)) + '%')
+
+// //For the Data Window debugging //comment out when finished
+// plotchar(median_yield,"median_yield","",location.top)
+// plotchar(median_income,"median_income","",location.top)
+// plotchar(dividend,"Dividend","",location.top)
+// plotchar(adjusted_multiplier,"adjusted_multiplier","",location.top)
+// plotchar(median_div,"median_div","",location.top)
+//plotchar(dividend,"Dividend","",location.top)
+// plotchar(dividend,"Dividend","",location.top)
+// plotchar(dividend,"Dividend","",location.top)
+// plotchar(dividend * adjusted_multiplier,"Dividend Adjusted","",location.top)
+// plotchar(dividend2,"Dividend2","",location.top)
+// plotchar(close_unadjusted,"Close_unadjusted","",location.top)
+// plotchar(split_trigger_on,"split_trigger_on","",location.top)
+// plotchar(current_yield,"current_yield","",location.top)
+// plotchar(close,"Close","",location.top)
+// plotchar(current_div_amount,"current_div_amount","",location.top)
+// plotchar(annualIncome,"annualIncome","",location.top)
+// plotchar(last_split,"last_split","",location.top)
+// plotchar(annualIncome,"annualIncome","",location.top)

@@ -1,0 +1,16 @@
+# Always LF, in the repo and in the working copy, whatever core.autocrlf says
+# (mixed CRLF/LF caused noisy whole-file diffs and broke scripted edits).
+* text=auto eol=lf
+
+# batch files must be CRLF (cmd misreads labels and blocks in LF files)
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.sqlite binary

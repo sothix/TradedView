@@ -1,0 +1,30 @@
+node_modules
+
+# Output
+.output
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env (the server keeps its own - never sent, never committed)
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
+
+# The database, its WAL files and its safe copies (DATA_DIR, default ./data)
+/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# the service's log
+logs/
+
+# Claude Code local settings (may hold your own permissions)
+.claude/settings.local.json

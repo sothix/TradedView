@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+/*
+ * TradingView's dark theme-like look:
+ * every panel black, dividers #222, text #b8b8b8, TradingView blue #2962ff, up #089981, down #f23645.
+ * Used as Tailwind colours: bg-tv-bg, border-tv-line, text-tv-text, text-tv-up ...
+ */
+@theme {
+	--color-tv-bg: #000000;
+	--color-tv-panel: #000000;
+	--color-tv-line: #222222;
+	--color-tv-line-strong: #2e2e2e;
+	--color-tv-hover: #1a1a1a;
+	--color-tv-hover-strong: #262626;
+	--color-tv-selected: #142e61;
+	--color-tv-text: #b8b8b8;
+	--color-tv-text-strong: #dbdbdb;
+	--color-tv-white: #f2f2f2;
+	--color-tv-muted: #787878;
+	--color-tv-faint: #4a4a4a;
+	--color-tv-blue: #2962ff;
+	--color-tv-blue-hover: #1e53e5;
+	--color-tv-up: #089981;
+	--color-tv-down: #f23645;
+	--color-tv-orange: #ffb74d;
+	--color-tv-yellow: #ffeb3b;
+	--color-tv-purple: #9c27b0;
+	--color-tv-popup: #1e1e1e;
+
+	--font-tv: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	background: var(--color-tv-bg);
+	color: var(--color-tv-text);
+	font-family: var(--font-tv);
+	font-size: 14px;
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+}
+
+/* thin dark scroll bars, like TradingView's */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #363636 transparent;
+}
+
+/* number boxes: no up / down spinners */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+input[type='number'] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
