@@ -161,6 +161,13 @@
 					<div><button class={button}>Change password</button></div>
 				</form>
 			</section>
+
+			<!-- credits (Lightweight Charts' licence asks for its notice and a link; the chart shows no logo) -->
+			<p class="px-1 text-xs text-tv-muted">
+				Charts: TradingView Lightweight Charts™ Copyright (с) 2025 TradingView, Inc.
+				<a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-tv-text">https://www.tradingview.com/</a>.
+				TradedView is MIT-licensed and comes with no warranty.
+			</p>
 		</div>
 	</div>
 </div>

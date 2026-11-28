@@ -359,9 +359,20 @@ JavaScript with JSDoc types. [`readme_ai.md`](readme_ai.md) has the project's ru
 gotchas found so far. Read it before changing anything (it is also what an AI assistant is pointed at by
 `CLAUDE.md`).
 
-## Notes
+## Licence and disclaimer
 
+TradedView is free to use, copy and change under the [MIT licence](LICENSE). It comes **as is, with no warranty
+of any kind**, and its author is not liable for anything that comes from using it. The licence has the exact
+words.
+
+- Nothing here is investment advice. Prices, financials, news and alerts come from other services and can be
+  wrong, late or missing, and an alert can fail to fire or to send. Check anything that matters before you act
+  on it.
+- You use it at your own risk. You're responsible for your own accounts, API keys and passwords, including
+  IB Gateway's login and its TOTP key.
 - Not affiliated with TradingView, Yahoo, Interactive Brokers or Anthropic. Yahoo's endpoints are unofficial
   and can change; Investegate is a website and is read politely (a few pages at a time, six-hourly). Use it
   for yourself, within those sites' terms.
-- Nothing here is investment advice.
+- The charts are [TradingView Lightweight Charts™](https://github.com/tradingview/lightweight-charts)
+  (Apache-2.0): Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/. The app credits it at the
+  bottom of Settings. The other packages keep their own licences, in `node_modules/*/LICENSE`.
