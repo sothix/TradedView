@@ -172,15 +172,19 @@ second factor when it signs in, which ibga handles one of two ways:
 | **A. IBKR Mobile (IB Key)**             | your phone gets a notification                    | tap to allow it within 2 minutes |
 | **B. An authenticator app code (TOTP)** | ibga makes the 6-digit code itself, from your key | nothing, once it is set up       |
 
+Give the gateway [a second username](#a-second-username-for-the-gateway) of its own if you can. Then it stays
+signed in while you use TWS, the Portal or IBKR Mobile, and it can have B as its only second factor.
+
 You need Docker: Docker Desktop on Windows and Mac, or Docker Engine with its compose plugin on Linux.
 
 1. Make a folder for the gateway **outside the TradedView folder**, so its secrets can never be committed, for
    example `~/ib-gateway`.
-2. In it, make a `.env` with your IBKR login. This file is the only place it goes. On Linux, `chmod 600 .env`.
+2. In it, make a `.env` with the gateway's IBKR login (its own username, if you made one). This file is the
+   only place it goes. On Linux, `chmod 600 .env`.
 
    ```ini
-   IB_USERNAME=your_ibkr_username
-   IB_PASSWORD=your_ibkr_password
+   IB_USERNAME=the_gateway_username
+   IB_PASSWORD=its_password
    # B only: the authenticator key (see B below)
    # TOTP_KEY=
    ```
@@ -222,22 +226,59 @@ You need Docker: Docker Desktop on Windows and Mac, or Docker Engine with its co
 5. In TradedView's `.env`, set `IBKR_ENABLED=1`, `IBKR_HOST=127.0.0.1` and `IBKR_PORT=4003`, then restart
    TradedView. Settings shows whether the gateway is connected.
 
+##### A second username for the gateway
+
+IBKR allows one signed-in session per username. If the gateway uses your own, signing in to TWS (or another
+gateway) with it signs the gateway out. And if you sign in to the Portal with the gateway's username while the
+gateway runs, the gateway can't reconnect by itself after IBKR's next server reset. A second username for
+yourself, on the same account, avoids both. It sees the same account, so TradedView gets the same positions.
+
+1. Sign in to the Portal with your own username. Open the User menu (the head and shoulders, top right) >
+   Settings > **Users & Access Rights**, and select the **+** next to Users.
+2. Say the new user is you: a second login for yourself, so IBKR needs no third-party trading authorization.
+   Choose its username and password, and give it only the access rights it needs.
+   - An individual account's holder can have up to two usernames.
+   - A username can't be reused, even one from a user that was deleted.
+3. It shows as **Pending** in Users & Access Rights until IBKR has set it up. Select Pending to see anything
+   left to do. A Limited Power of Attorney / Trader Authorization form there must be done first.
+4. Sign in to the Portal once as the new username. It asks you to confirm your details and e-mail, and to
+   change its password. Then set up its second factor: the authenticator app, as in B below.
+5. Market data subscriptions are per username, so the new one has none of yours. If TradedView's bond prices
+   are missing or delayed with it, subscribe it under Settings > Market Data Subscriptions (look at the fees
+   first).
+6. Sign out of the Portal, and put the new username and its password in the gateway's `.env`.
+
+You can delete the username later from the same Users & Access Rights page.
+
 **A. IBKR Mobile (IB Key).** Set up IB Key in the IBKR Mobile app. When ibga signs in, your phone gets a
-notification. Tap to allow it within 2 minutes, or the gateway goes back to its login screen. If your account has
-more than one second-factor device, `IB_PREFER_IBKEY=true` makes ibga pick IB Key. You do this each time the
-gateway signs in again.
+notification. Tap to allow it within 2 minutes, or the gateway goes back to its login screen. If the username has
+more than one second-factor method, `IB_PREFER_IBKEY=true` makes ibga pick IB Key. You do this each time the
+gateway signs in again, and IBKR asks for a full sign-in at least once a week (its week starts on Monday).
 
-**B. An authenticator app (TOTP): no phone needed.**
+**B. An authenticator app (TOTP): no phone needed.** Whether IBKR offers it depends on your region. A username
+with more than one second-factor method is asked which one to use at each sign-in, so give the gateway's
+username the authenticator app as its only one.
 
-1. This works only if IBKR lets your account use a "Mobile Authenticator App". New accounts are offered it first.
-   ibga's guide says (as of November 2024) that an account already on IB Key or a code card can't switch to it.
-2. When IBKR's portal shows the QR code for the authenticator app, scan it with an app that lets you export its
-   keys. ibga's guide uses [2FAS](https://2fas.com), which is open source; Google Authenticator makes exporting
-   hard. Enter the 6-digit code it shows to confirm.
-3. In 2FAS, export a local backup file (`.2fas`) and copy it to your computer. It is plain text: the
-   `"secret"` of the Interactive Brokers entry is your 32-character key.
-4. Put the key in the gateway's `.env` as `TOTP_KEY=...` (remove the `#`), delete the backup file, and run
-   `docker compose up -d` again. Keep 2FAS on your phone, so you can still sign in yourself.
+1. Sign in to the Portal as the gateway's username. If it doesn't ask you to set up the Secure Login System
+   straight away, open the User menu > Settings > Security > **Secure Login System**. Select **Complete** in the
+   authenticator app's QR code box.
+2. IBKR shows a QR code with a line of text under it. That text is the key. Copy it into the gateway's `.env`
+   as `TOTP_KEY=...` (remove the `#`, and any spaces in the key).
+3. Scan the same QR code with an authenticator app on your phone, so you can sign in as this username yourself.
+   IBKR names Microsoft Authenticator, Google Authenticator, Authy and 1Password, among others. The phone and the
+   gateway make the same codes from the one key.
+4. Type the phone's current 6-digit code into **Mobile Authenticator App Code** and select **Activate**. A code
+   lasts 30 seconds, so wait for a fresh one if it is about to change.
+5. Sign out of the Portal, and run `docker compose up -d` in the gateway's folder. Watch it sign in at
+   http://127.0.0.1:15800.
+
+Each activation makes a new key, and the old one stops working. If you activate again, put the new key in the
+`.env` too. If you activated without copying the text, either activate again, or export the key from an app that
+allows it, such as [2FAS](https://2fas.com) (ibga's guide shows how).
+
+IBKR's guides: [adding a user](https://www.ibkrguides.com/clientportal/uar/addingauser.htm),
+[activating an authenticator app](https://ibkrguides.com/securelogin/sls/activate-mobile-authenticator-app.htm),
+[logging in to several applications](https://www.interactivebrokers.com/docs/tws-api/doc/connectivity/logging-into-multiple-applications).
 
 ibga's guide has more on [two-factor](https://heshiming.github.io/ibga/guide/#how-is-two-factor-authentication-interactive-brokers-secure-login-system-sls-handled-in-ibga)
 and on [the authenticator app](https://heshiming.github.io/ibga/guide/#how-to-setup-totp-mobile-authenticator-app-automated-login).
@@ -254,8 +295,10 @@ ssh -L 4003:127.0.0.1:4003 -L 15800:127.0.0.1:15800 you@that-computer
 
 If something goes wrong:
 
-- IBKR allows one signed-in session per username. Signing in to TWS or another gateway with the same username
-  can sign this one out.
+- The gateway keeps being signed out: something else is signed in with its username. Give it
+  [its own](#a-second-username-for-the-gateway).
+- The code is refused: the computer's clock is off (TOTP codes depend on the time), or the key is from an older
+  activation.
 - An old ibga image can restart in a loop after signing in. Run `docker compose pull`, then
   `docker compose up -d`.
 
